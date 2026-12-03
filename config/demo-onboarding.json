@@ -1,0 +1,50 @@
+{
+  "demo": true,
+  "_notice": "SIMULATED DEMO DATA - fictional customer, reserved example.com domains, fake tokens.",
+  "customer": "Nordwind Logistik GmbH (DEMO)",
+  "environment": "sandbox",
+  "api_base_url": "https://api.sandbox.example.com",
+  "region": "eu-central-1",
+  "allowed_regions": ["eu-central-1", "eu-central-2"],
+  "auth": {
+    "client_id": "demo-client-nordwind-001",
+    "token_env": "ONBOARDING_API_TOKEN",
+    "demo_token": "demo-token-not-a-real-secret",
+    "token_expires_at": "2099-12-31T00:00:00Z",
+    "required_scopes": ["shipments:read", "shipments:write", "webhooks:manage"],
+    "granted_scopes": ["shipments:read", "shipments:write", "webhooks:manage", "account:read"]
+  },
+  "webhook": {
+    "url": "https://hooks.nordwind-demo.example.com/events",
+    "timeout_seconds": 5,
+    "max_retries": 3,
+    "signing_secret_env": "ONBOARDING_WEBHOOK_SECRET",
+    "demo_signing_secret": "demo-signing-secret-not-real"
+  },
+  "expected": {
+    "api_version": "2026-10-01",
+    "sdk_version": "3.4.0",
+    "tls_min_version": "1.2"
+  },
+  "observed": {
+    "api_version": "2026-10-01",
+    "sdk_version": "3.4.0",
+    "tls_min_version": "1.2"
+  },
+  "drift_policy": {
+    "critical_keys": ["api_version", "tls_min_version"]
+  },
+  "thresholds": {
+    "max_latency_ms": 800,
+    "token_expiry_warning_days": 7,
+    "max_webhook_timeout_seconds": 10
+  },
+  "probe_paths": {
+    "health": "/v1/health",
+    "smoke": "/v1/account"
+  },
+  "simulated_probes": {
+    "/v1/health": {"status_code": 200, "latency_ms": 142},
+    "/v1/account": {"status_code": 200, "latency_ms": 231}
+  }
+}

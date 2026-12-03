@@ -1,0 +1,16 @@
+[project]
+name = "customer-onboarding-technical-playbook"
+version = "1.0.0"
+description = "TAM / Solutions Engineering onboarding playbook with a readiness checker (simulated demo data)."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

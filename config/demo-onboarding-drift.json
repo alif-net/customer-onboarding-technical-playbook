@@ -1,0 +1,49 @@
+{
+  "demo": true,
+  "_notice": "SIMULATED DEMO DATA - intentionally broken config used to demonstrate failure handling.",
+  "customer": "Alpenblick Retail AG (DEMO)",
+  "environment": "production",
+  "api_base_url": "https://api.example.com",
+  "region": "us-east-1",
+  "allowed_regions": ["eu-central-1", "eu-central-2"],
+  "auth": {
+    "client_id": "demo-client-alpenblick-007",
+    "token_env": "ONBOARDING_API_TOKEN",
+    "demo_token": "demo-token-not-a-real-secret",
+    "token_expires_at": "2025-06-30T00:00:00Z",
+    "required_scopes": ["orders:read", "orders:write", "webhooks:manage"],
+    "granted_scopes": ["orders:read"]
+  },
+  "webhook": {
+    "url": "http://alpenblick-demo.example.com/hooks",
+    "timeout_seconds": 30,
+    "max_retries": 0,
+    "signing_secret_env": "ONBOARDING_WEBHOOK_SECRET"
+  },
+  "expected": {
+    "api_version": "2026-10-01",
+    "sdk_version": "3.4.0",
+    "tls_min_version": "1.2"
+  },
+  "observed": {
+    "api_version": "2025-04-15",
+    "sdk_version": "3.1.2",
+    "tls_min_version": "1.2"
+  },
+  "drift_policy": {
+    "critical_keys": ["api_version", "tls_min_version"]
+  },
+  "thresholds": {
+    "max_latency_ms": 800,
+    "token_expiry_warning_days": 7,
+    "max_webhook_timeout_seconds": 10
+  },
+  "probe_paths": {
+    "health": "/v1/health",
+    "smoke": "/v1/account"
+  },
+  "simulated_probes": {
+    "/v1/health": {"status_code": 200, "latency_ms": 1240},
+    "/v1/account": {"status_code": 401, "latency_ms": 95}
+  }
+}

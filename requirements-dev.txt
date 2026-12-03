@@ -1,0 +1,4 @@
+# Runtime has no third-party dependencies (Python standard library only).
+# Development / CI tooling:
+ruff>=0.5,<1.0
+pytest>=8.0

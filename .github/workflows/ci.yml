@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Byte-compile scripts and tests
+        run: python -m py_compile scripts/*.py tests/*.py
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+  checks:
+    name: Lint, docs & readiness dry-run
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lint tools
+        run: python -m pip install --upgrade pip && pip install -r requirements-dev.txt
+
+      - name: Ruff (Python lint)
+        run: ruff check .
+
+      - name: ShellCheck (setup script)
+        run: shellcheck setup-and-push.sh
+
+      - name: Bash syntax check
+        run: bash -n setup-and-push.sh
+
+      - name: Markdown & docs checks
+        run: python scripts/check_docs.py
+
+      - name: Readiness dry-run - healthy demo customer (must pass)
+        run: |
+          python scripts/verify_onboarding.py \
+            --config config/demo-onboarding.json \
+            --json-out reports/demo-ready.json \
+            --md-out reports/demo-ready.md
+          cat reports/demo-ready.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Readiness dry-run - broken demo customer (must report NOT READY)
+        run: |
+          set +e
+          python scripts/verify_onboarding.py \
+            --config config/demo-onboarding-drift.json \
+            --json-out reports/demo-drift.json \
+            --md-out reports/demo-drift.md
+          code=$?
+          set -e
+          echo "exit code: $code"
+          test "$code" -eq 1
+
+      - name: Upload readiness reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: readiness-reports
+          path: reports/
+          if-no-files-found: warn
